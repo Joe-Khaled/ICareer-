@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — My Medical History</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="top"></div>
+  <div class="wrap">
+    <div class="h2">My Medical History</div>
+    <div class="sub">Uploads and doctor records in one timeline (M7).</div>
+
+    <div id="uploadCard" class="card">
+      <h3>Upload a historical record (M8)</h3>
+      <div id="windowBanner"></div>
+      <form id="addForm" onsubmit="return addRecord(event)">
+        <div class="field"><label>Title</label><input id="title" type="text" placeholder="e.g. Blood test results" required /></div>
+        <div class="row">
+          <div class="field"><label>Date</label><input id="date" type="date" required /></div>
+          <div class="field"><label>Type</label>
+            <select id="type"><option>Historical upload</option><option>Lab result</option><option>Prescription</option><option>Imaging</option></select>
+          </div>
+        </div>
+        <div class="field"><label>Notes</label><textarea id="notes" placeholder="Details about this record..."></textarea></div>
+        <button class="btn full" type="submit">+ Add to my history</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>My timeline</h3>
+      <ul class="timeline" id="timeline"></ul>
+    </div>
+    <a class="btn gray" href="patient.html">← Back to my account</a>
+  </div>
+
+<script src="app.js"></script>
+<script>
+  var s = requireRole('patient');
+  var me = s ? Store.findById(s.userId) : null;
+  var DAY = 86400000, WINDOW = 30 * DAY;
+
+  function withinWindow() { return (Date.now() - me.createdAt) < WINDOW; }
+
+  function render() {
+    var list = $('#timeline');
+    var recs = Store.records(me.id).slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+    list.innerHTML = recs.length ? recs.map(function (r) {
+      var doc = r.author && r.author !== 'patient';
+      return '<li class="entry"><div class="top"><span class="title">' + esc(r.title) +
+        '</span><span class="date">' + esc(r.date) + '</span></div>' +
+        (r.notes ? '<div class="notes">' + esc(r.notes) + '</div>' : '') +
+        '<span class="tag' + (doc ? ' doc' : '') + '">' + esc(r.type) +
+        (doc ? ' · by ' + esc(r.author) : '') + '</span></li>';
+    }).join('') : '<div class="empty">No records yet. Add your first one above.</div>';
+  }
+
+  function addRecord(e) {
+    e.preventDefault();
+    if (!withinWindow()) { alert('Upload window closed (30 days from registration).'); return false; }
+    Store.addRecord(me.id, {
+      title: $('#title').value, date: $('#date').value, type: $('#type').value,
+      notes: $('#notes').value, author: 'patient'
+    });
+    e.target.reset(); render(); return false;
+  }
+
+  if (me) {
+    var open = withinWindow();
+    var days = Math.max(0, Math.ceil((WINDOW - (Date.now() - me.createdAt)) / DAY));
+    $('#windowBanner').innerHTML = open
+      ? '<div class="banner ok">Upload window open · ' + days + ' days left (BR6: patients may upload within 30 days of registration).</div>'
+      : '<div class="banner warn">Upload window closed. Only doctors can add records now.</div>';
+    if (!open) { $('#addForm').classList.add('hidden'); }
+    render();
+  }
+</script>
+</body>
+</html>

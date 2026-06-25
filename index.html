@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — Your Medical History, Everywhere</title>
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .hero { background:linear-gradient(135deg,#0f766e 0%,#115e59 55%,#134e4a 100%); color:#fff;
+    padding:70px 24px; text-align:center; }
+  .hero .pill { display:inline-block; background:rgba(255,255,255,.15); padding:6px 14px;
+    border-radius:999px; font-size:13px; margin-bottom:18px; }
+  .hero h2 { font-size:38px; line-height:1.15; margin-bottom:16px; max-width:680px; margin-inline:auto; }
+  .hero p { font-size:18px; opacity:.92; max-width:540px; margin:0 auto 26px; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:20px; }
+  .step { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:22px; }
+  .step .num { width:34px; height:34px; border-radius:50%; background:#ccfbf1; color:#0f766e;
+    display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:12px; }
+  .step h4 { font-size:16px; margin-bottom:6px; } .step p { font-size:13px; color:#64748b; }
+  .portals { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  @media(max-width:600px){ .hero h2{font-size:28px;} }
+</style>
+</head>
+<body>
+  <div class="topbar"><div class="brand"><div class="logo">✚</div><h1>MediHistory</h1></div>
+    <div class="right"><a href="register.html">Get Started</a></div></div>
+
+  <section class="hero">
+    <span class="pill">For Patients</span>
+    <h2>Your medical history, with you everywhere.</h2>
+    <p>Carry your records in one secure place. Any verified doctor can access them at your visit — only with your permission.</p>
+    <div class="portals">
+      <a class="btn outline" href="register.html">Get Started</a>
+      <a class="btn" style="background:rgba(255,255,255,.16)" href="register.html#login">Log In</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="card">
+      <h3>How it works</h3>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h4>Register & verify</h4><p>Sign up and confirm with a one-time code (OTP).</p></div>
+        <div class="step"><div class="num">2</div><h4>Get your QR</h4><p>Receive a permanent QR — your secure key.</p></div>
+        <div class="step"><div class="num">3</div><h4>Set your PIN</h4><p>A 4-digit PIN you share to unlock access.</p></div>
+        <div class="step"><div class="num">4</div><h4>At the doctor</h4><p>Doctor scans your QR, you confirm with your PIN.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Portals (demo)</h3>
+      <p class="sub" style="margin-bottom:14px;">Explore the full workflow across the three roles.</p>
+      <div class="portals" style="justify-content:flex-start;">
+        <a class="btn" href="register.html">Patient / Doctor sign-up</a>
+        <a class="btn outline" href="doctor.html">Doctor portal</a>
+        <a class="btn gray" href="admin.html">Admin portal</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — Doctor Portal</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="top"></div>
+  <div class="wrap">
+    <div class="h2" id="hi">Doctor Portal</div>
+    <div class="sub">Verification status and patient access.</div>
+    <div id="content"></div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+  var s = requireRole('doctor');
+  if (s) {
+    var u = Store.findById(s.userId);
+    $('#hi').textContent = 'Dr. ' + u.name + (u.specialty ? ' · ' + u.specialty : '');
+    var c = $('#content');
+    if (u.status === 'approved') {
+      c.innerHTML =
+        '<div class="banner ok">Approved by admin — you can access patients (M2/M12 ✓).</div>' +
+        '<div class="card"><h3>Start a visit (M9 QR Scan)</h3>' +
+        '<p class="sub">Scan a patient\'s QR to begin, then confirm with their PIN.</p>' +
+        '<a class="btn" href="scan.html">Scan a patient QR</a></div>';
+    } else if (u.status === 'rejected') {
+      c.innerHTML = '<div class="banner warn">Your verification was rejected. Please contact the admin.</div>';
+    } else {
+      c.innerHTML =
+        '<div class="banner warn">License pending admin approval (M4). No clinical access yet (BR2).</div>' +
+        '<div class="card"><h3>Submitted details</h3>' +
+        '<p class="muted">License: ' + esc(u.license) + ' · Specialty: ' + esc(u.specialty) + '</p>' +
+        '<p class="sub" style="margin-top:10px;">An admin reviews license submissions in the Admin portal.</p>' +
+        '<a class="btn outline" href="admin.html">Open Admin portal (demo)</a></div>';
+    }
+  }
+</script>
+</body>
+</html>

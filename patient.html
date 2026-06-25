@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — My Account</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="top"></div>
+  <div class="wrap">
+    <div class="h2" id="hi">Welcome</div>
+    <div class="sub">Your account is active. This is your permanent QR and access PIN.</div>
+
+    <div class="card qrbox">
+      <h3 style="text-align:left;">My QR Code (M5)</h3>
+      <canvas id="qr"></canvas>
+      <p class="muted" id="token" style="margin-top:10px;"></p>
+    </div>
+
+    <div class="card">
+      <h3>My Access PIN (M10)</h3>
+      <div class="pin" id="pin">••••</div>
+      <p class="muted" style="margin-top:8px;">Share this 4-digit PIN with your doctor to unlock your history during a visit.</p>
+    </div>
+
+    <div class="card">
+      <h3>My Medical History (M7 / M8)</h3>
+      <p class="sub">View your timeline and upload past records.</p>
+      <a class="btn" href="history.html">Open My History</a>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+  var s = requireRole('patient');
+  if (s) {
+    var u = Store.findById(s.userId);
+    $('#hi').textContent = 'Welcome, ' + u.name;
+    $('#pin').textContent = u.pin || '••••';
+    $('#token').textContent = 'Reference: ' + u.qrToken;
+    drawQR($('#qr'), u.qrToken);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — Register</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="top"></div>
+  <div class="wrap">
+    <div class="h2">Welcome to MediHistory</div>
+    <div class="sub">Register or log in to continue. (M1 Registration · M2 OTP)</div>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="tabReg" class="active" onclick="show('reg')">Register</button>
+        <button id="tabLogin" onclick="show('login')">Log In</button>
+      </div>
+
+      <!-- REGISTER -->
+      <form id="reg" onsubmit="return register(event)">
+        <div class="field">
+          <label>I am a</label>
+          <select id="role" onchange="toggleRole()">
+            <option value="patient">Patient</option>
+            <option value="doctor">Doctor</option>
+          </select>
+        </div>
+        <div class="field"><label>Full Name</label><input id="name" type="text" placeholder="Jane Doe" required /></div>
+        <div class="field"><label>National ID</label><input id="nationalId" type="text" inputmode="numeric" pattern="\d{14}" maxlength="14" placeholder="14 digits" required />
+          <p class="hint">Must be exactly 14 digits and unique to your account.</p></div>
+        <div class="field"><label>Email</label><input id="email" type="email" placeholder="you@example.com" required /></div>
+        <div class="field"><label>Password</label><input id="password" type="password" placeholder="••••••••" required /></div>
+
+        <div id="patientFields">
+          <div class="field">
+            <label>4-Digit Access PIN</label>
+            <input id="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" />
+            <p class="hint">You'll share this PIN with your doctor to unlock your history.</p>
+          </div>
+        </div>
+        <div id="doctorFields" class="hidden">
+          <div class="row">
+            <div class="field"><label>License Number</label><input id="license" type="text" placeholder="LIC-12345" /></div>
+            <div class="field"><label>Specialty</label><input id="specialty" type="text" placeholder="Cardiology" /></div>
+          </div>
+          <p class="hint">Your license is reviewed by an admin before you get access.</p>
+        </div>
+
+        <button class="btn full" type="submit">Create Account</button>
+      </form>
+
+      <!-- LOGIN -->
+      <form id="login" class="hidden" onsubmit="return login(event)">
+        <div class="field"><label>National ID</label><input id="loginNationalId" type="text" inputmode="numeric" maxlength="14" placeholder="14 digits" required /></div>
+        <div class="field"><label>Password</label><input type="password" placeholder="••••••••" /></div>
+        <button class="btn full" type="submit">Log In</button>
+        <p class="hint" style="margin-top:10px;">Demo: log in with the National ID you registered.</p>
+      </form>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+  if (location.hash === '#login') show('login');
+  function show(which) {
+    var reg = which === 'reg';
+    $('#reg').classList.toggle('hidden', !reg);
+    $('#login').classList.toggle('hidden', reg);
+    $('#tabReg').classList.toggle('active', reg);
+    $('#tabLogin').classList.toggle('active', !reg);
+  }
+  function toggleRole() {
+    var doc = $('#role').value === 'doctor';
+    $('#doctorFields').classList.toggle('hidden', !doc);
+    $('#patientFields').classList.toggle('hidden', doc);
+  }
+  function register(e) {
+    e.preventDefault();
+    var role = $('#role').value;
+    var email = $('#email').value.trim();
+    var nationalId = $('#nationalId').value.trim();
+    if (!/^\d{14}$/.test(nationalId)) { alert('National ID must be exactly 14 digits.'); return false; }
+    if (Store.findByNationalId(nationalId)) { alert('That National ID is already registered. Try logging in.'); return false; }
+    var u = { name: $('#name').value.trim(), nationalId: nationalId, email: email, role: role };
+    if (role === 'patient') {
+      if (!/^\d{4}$/.test($('#pin').value)) { alert('PIN must be exactly 4 digits.'); return false; }
+      u.pin = $('#pin').value;
+      u.qrToken = 'MH-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+    } else {
+      u.license = $('#license').value.trim() || 'LIC-DEMO';
+      u.specialty = $('#specialty').value.trim() || 'General';
+      u.status = 'pending';   // awaits admin approval (M12)
+    }
+    var saved = Store.addUser(u);
+    Store.setSession({ userId: saved.id, role: role, pendingOtp: true });
+    go('otp.html');           // M2 OTP next
+    return false;
+  }
+  function login(e) {
+    e.preventDefault();
+    var u = Store.findByNationalId($('#loginNationalId').value.trim());
+    if (!u) { alert('No account with that National ID. Please register first.'); return false; }
+    Store.setSession({ userId: u.id, role: u.role });
+    go(u.role === 'patient' ? 'patient.html' : 'doctor.html');
+    return false;
+  }
+</script>
+</body>
+</html>

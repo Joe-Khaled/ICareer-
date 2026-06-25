@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — Your Medical History, Everywhere</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a; background: #f8fafc; line-height: 1.5;
+  }
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 32px; max-width: 1100px; margin: 0 auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo {
+    width: 38px; height: 38px; border-radius: 10px; background: #0d9488;
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px;
+  }
+  .brand h1 { font-size: 19px; color: #0f766e; }
+  .nav-btn {
+    text-decoration: none; background: #0d9488; color: #fff; padding: 9px 18px;
+    border-radius: 9px; font-size: 14px; font-weight: 600; transition: .2s;
+  }
+  .nav-btn:hover { background: #0f766e; }
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #134e4a 100%);
+    color: #fff; padding: 80px 32px; text-align: center;
+  }
+  .hero h2 { font-size: 40px; line-height: 1.15; margin-bottom: 18px; max-width: 700px; margin-inline: auto; }
+  .hero p { font-size: 18px; opacity: .92; max-width: 560px; margin: 0 auto 30px; }
+  .cta {
+    display: inline-block; text-decoration: none; background: #fff; color: #0f766e;
+    padding: 14px 30px; border-radius: 10px; font-size: 16px; font-weight: 700; transition: .2s;
+    box-shadow: 0 10px 25px rgba(0,0,0,.2);
+  }
+  .cta:hover { transform: translateY(-2px); }
+  .pill { display:inline-block; background: rgba(255,255,255,.15); padding: 6px 14px;
+          border-radius: 999px; font-size: 13px; margin-bottom: 22px; letter-spacing:.3px; }
+  /* Steps */
+  .section { max-width: 1100px; margin: 0 auto; padding: 70px 32px; }
+  .section h3 { text-align: center; font-size: 28px; color: #0f766e; margin-bottom: 8px; }
+  .section .lead { text-align: center; color: #64748b; margin-bottom: 44px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 22px; }
+  .step {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 26px 22px;
+    box-shadow: 0 4px 14px rgba(15,118,110,.06); transition: .2s;
+  }
+  .step:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(15,118,110,.12); }
+  .step .num {
+    width: 38px; height: 38px; border-radius: 50%; background: #ccfbf1; color: #0f766e;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 14px;
+  }
+  .step h4 { font-size: 17px; margin-bottom: 7px; }
+  .step p { font-size: 14px; color: #64748b; }
+  /* Footer */
+  footer { text-align: center; padding: 30px; font-size: 13px; color: #94a3b8;
+           border-top: 1px solid #e2e8f0; background: #fff; }
+  @media (max-width: 600px) { .hero h2 { font-size: 30px; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">✚</div>
+      <h1>MediHistory</h1>
+    </div>
+    <a class="nav-btn" href="index.html">Log In</a>
+  </header>
+
+  <section class="hero">
+    <span class="pill">For Patients</span>
+    <h2>Your medical history, with you everywhere.</h2>
+    <p>Carry your records in one secure place. Any verified doctor can access them at your visit — only with your permission.</p>
+    <a class="cta" href="index.html">Get Started</a>
+  </section>
+
+  <section class="section">
+    <h3>How it works</h3>
+    <p class="lead">Four simple steps to a portable medical record.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h4>Register & verify</h4>
+        <p>Sign up with your email and verify it with a one-time code (OTP).</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h4>Get your QR code</h4>
+        <p>Receive your personal QR code — your secure key to your history.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h4>Set your PIN</h4>
+        <p>Create a 4-digit PIN you share with your doctor to unlock access.</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <h4>Doctor visits made easy</h4>
+        <p>Your doctor scans the QR, you confirm with your PIN — history ready.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>MediHistory · MVP demo · Built for presentation</footer>
+</body>
+</html>

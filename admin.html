@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — Admin Portal</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="top"></div>
+  <div class="wrap">
+    <div class="h2">Admin — Doctor Approvals</div>
+    <div class="sub">Review license submissions and decide access (M12).</div>
+
+    <div class="card">
+      <h3>Pending doctors</h3>
+      <ul class="timeline" id="queue"></ul>
+    </div>
+
+    <div class="card">
+      <h3>All doctors</h3>
+      <ul class="timeline" id="all"></ul>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+  // demo: admin portal is openly accessible; set an admin session for the topbar
+  if (!Store.session() || Store.session().role !== 'admin') Store.setSession({ userId: 'admin', role: 'admin' });
+
+  function decide(id, status) {
+    var u = Store.findById(id); u.status = status; Store.updateUser(u); render();
+  }
+
+  function render() {
+    var pending = Store.pendingDoctors();
+    $('#queue').innerHTML = pending.length ? pending.map(function (u) {
+      return '<li class="entry"><div class="top"><span class="title">Dr. ' + esc(u.name) +
+        '</span><span class="date">' + esc(u.specialty) + '</span></div>' +
+        '<div class="notes">License: ' + esc(u.license) + ' · ' + esc(u.email) + '</div>' +
+        '<div style="margin-top:10px; display:flex; gap:10px;">' +
+        '<button class="btn" onclick="decide(\'' + u.id + '\',\'approved\')">Approve</button>' +
+        '<button class="btn danger" onclick="decide(\'' + u.id + '\',\'rejected\')">Reject</button></div></li>';
+    }).join('') : '<div class="empty">No pending doctors. Register one to see it here.</div>';
+
+    var docs = Store.users().filter(function (u) { return u.role === 'doctor'; });
+    $('#all').innerHTML = docs.length ? docs.map(function (u) {
+      var cls = u.status === 'approved' ? 'doc' : '';
+      return '<li class="entry"><div class="top"><span class="title">Dr. ' + esc(u.name) +
+        '</span><span class="tag ' + cls + '">' + esc(u.status) + '</span></div></li>';
+    }).join('') : '<div class="empty">No doctors registered yet.</div>';
+  }
+  render();
+</script>
+</body>
+</html>

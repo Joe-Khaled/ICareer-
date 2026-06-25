@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — Patient Record</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="top"></div>
+  <div class="wrap">
+    <div class="h2" id="hi">Patient record</div>
+    <div class="sub">Unlocked session via QR + PIN. You can read history and add a record.</div>
+
+    <div class="card">
+      <h3>Create a medical record (M11)</h3>
+      <div class="banner info">Records are permanent — they cannot be edited or deleted after saving (BR7).</div>
+      <form id="recForm" onsubmit="return addRecord(event)">
+        <div class="field"><label>Diagnosis / Notes</label><textarea id="notes" placeholder="Findings, diagnosis, treatment..." required></textarea></div>
+        <div class="row">
+          <div class="field"><label>Date</label><input id="date" type="date" required /></div>
+          <div class="field"><label>Type</label>
+            <select id="type"><option>Visit note</option><option>Diagnosis</option><option>Prescription</option><option>Lab result</option></select>
+          </div>
+        </div>
+        <button class="btn full" type="submit">Save record (permanent)</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Patient timeline (M7)</h3>
+      <ul class="timeline" id="timeline"></ul>
+    </div>
+    <a class="btn gray" href="scan.html" onclick="endSession()">End session</a>
+  </div>
+
+<script src="app.js"></script>
+<script>
+  var s = Store.session();
+  if (!s || s.role !== 'doctor' || !s.unlockedPatient) { go('doctor.html'); }
+  var doc = Store.findById(s.userId);
+  var patient = Store.findById(s.unlockedPatient);
+
+  $('#hi').textContent = patient.name + ' — medical history';
+
+  function render() {
+    var list = $('#timeline');
+    var recs = Store.records(patient.id).slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+    list.innerHTML = recs.length ? recs.map(function (r) {
+      var byDoc = r.author && r.author !== 'patient';
+      return '<li class="entry"><div class="top"><span class="title">' + esc(r.title || r.type) +
+        '</span><span class="date">' + esc(r.date) + '</span></div>' +
+        (r.notes ? '<div class="notes">' + esc(r.notes) + '</div>' : '') +
+        '<span class="tag' + (byDoc ? ' doc' : '') + '">' + esc(r.type) +
+        (byDoc ? ' · by ' + esc(r.author) : ' · patient upload') + '</span></li>';
+    }).join('') : '<div class="empty">No records yet.</div>';
+  }
+
+  function addRecord(e) {
+    e.preventDefault();
+    Store.addRecord(patient.id, {
+      title: $('#type').value, type: $('#type').value, date: $('#date').value,
+      notes: $('#notes').value, author: 'Dr. ' + doc.name
+    });
+    e.target.reset(); render();
+    return false;
+  }
+  function endSession() { Store.setSession({ userId: doc.id, role: 'doctor' }); }
+  render();
+</script>
+</body>
+</html>

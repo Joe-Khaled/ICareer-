@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediHistory — Scan Patient QR</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="top"></div>
+  <div class="wrap" style="max-width:480px;">
+    <div class="h2">Start a visit</div>
+    <div class="sub">Scan the patient QR (M9), then enter their 4-digit PIN (M10).</div>
+
+    <!-- Step 1: scan -->
+    <div id="scanStep" class="card">
+      <h3>1 · Scan patient QR</h3>
+      <p class="sub">Demo: pick a registered patient to simulate scanning their QR.</p>
+      <div class="field">
+        <label>Patient</label>
+        <select id="patient"></select>
+      </div>
+      <button class="btn full" onclick="scanned()">Scan QR</button>
+    </div>
+
+    <!-- Step 2: PIN -->
+    <div id="pinStep" class="card hidden">
+      <h3>2 · Enter patient PIN</h3>
+      <div id="pinBanner"></div>
+      <div class="field">
+        <input id="pin" inputmode="numeric" maxlength="4" placeholder="••••"
+               style="letter-spacing:8px; text-align:center; font-size:20px;" />
+      </div>
+      <button class="btn full" onclick="unlock()">Unlock history</button>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+  var s = requireRole('doctor');
+  var doc = s ? Store.findById(s.userId) : null;
+  if (doc && doc.status !== 'approved') { alert('Not approved yet.'); go('doctor.html'); }
+
+  var selected = null, fails = 0, MAX = 3;
+
+  // populate patients
+  var sel = $('#patient');
+  var ps = Store.patients();
+  sel.innerHTML = ps.length
+    ? ps.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + ' (' + esc(p.qrToken) + ')</option>'; }).join('')
+    : '<option value="">No patients registered yet</option>';
+
+  function scanned() {
+    if (!sel.value) { alert('Register a patient first.'); return; }
+    selected = Store.findById(sel.value);
+    $('#scanStep').classList.add('hidden');
+    $('#pinStep').classList.remove('hidden');
+    $('#pinBanner').innerHTML = '<div class="banner info">Patient: <b>' + esc(selected.name) + '</b>. Ask them for their 4-digit PIN.</div>';
+  }
+
+  function unlock() {
+    if ($('#pin').value === selected.pin) {
+      // open an unlocked session for this patient (M10 -> M7/M11)
+      Store.setSession({ userId: doc.id, role: 'doctor', unlockedPatient: selected.id });
+      go('patient-view.html');
+    } else {
+      fails++;
+      if (fails >= MAX) {
+        $('#pinBanner').innerHTML = '<div class="banner warn">Locked after ' + MAX + ' failed attempts (BR5). Access auto-unlocks after a cooldown.</div>';
+        $('#pin').disabled = true;
+        setTimeout(function () { fails = 0; $('#pin').disabled = false; $('#pin').value = '';
+          $('#pinBanner').innerHTML = '<div class="banner ok">Cooldown over — you may try again.</div>'; }, 8000);
+      } else {
+        $('#pinBanner').innerHTML = '<div class="banner warn">Incorrect PIN. ' + (MAX - fails) + ' attempt(s) left.</div>';
+        $('#pin').value = '';
+      }
+    }
+  }
+</script>
+</body>
+</html>
